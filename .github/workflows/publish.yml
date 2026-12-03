@@ -1,0 +1,23 @@
+name: Publish to npm
+# Trusted publishing (OIDC): no npm token is stored. On npmjs.com the package's trusted publisher must be
+# user Alyahya96, repository habitscore-mcp, workflow publish.yml.
+on:
+  workflow_dispatch:
+  release:
+    types: [published]
+permissions:
+  contents: read
+  id-token: write
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          registry-url: https://registry.npmjs.org
+      - run: npm install -g npm@latest
+      - run: npm ci
+      - run: npm run build
+      - run: npm publish --access public
